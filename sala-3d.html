@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vitrine 3D - Sala de teste</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #1b1d20; font-family: system-ui, sans-serif; color: #f2efe6; }
+  canvas { display: block; }
+  .topo { position: fixed; top: 18px; left: 20px; }
+  .topo h1 { font-size: 20px; font-weight: 600; }
+  .topo p { font-size: 13px; color: #b9b2a2; margin-top: 2px; }
+  .dica { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #b9b2a2; background: rgba(20,17,14,0.8); padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+  #carregando { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 14px; color: #ef9f27; }
+  #ficha { position: fixed; top: 50%; right: 20px; transform: translateY(-50%); width: min(320px, calc(100vw - 40px)); background: rgba(28,24,20,0.94); border: 1px solid #3a332a; border-radius: 14px; padding: 20px; display: none; }
+  #ficha.aberta { display: block; }
+  #ficha .selo { display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #3b3220; color: #ef9f27; margin-bottom: 10px; }
+  #ficha h2 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  #ficha .sub { font-size: 13px; color: #b9b2a2; margin: 4px 0 14px; }
+  #ficha dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #3a332a; font-size: 13px; }
+  #ficha dt { color: #b9b2a2; }
+  #ficha dd { text-align: right; }
+  #ficha button { font: inherit; font-size: 14px; padding: 10px; width: 100%; margin-top: 16px; border-radius: 999px; border: 1px solid #5a4d36; background: transparent; color: #f2efe6; cursor: pointer; }
+  #ficha button:hover { filter: brightness(1.15); }
+</style>
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+</script>
+</head>
+<body>
+  <div class="topo">
+    <h1>Vitrine 3D</h1>
+    <p>Teste Tripo API - 3 peças na estante</p>
+  </div>
+  <div class="dica">Arraste para girar · clique numa peça para ver a ficha</div>
+  <div id="carregando">Carregando modelos...</div>
+  <aside id="ficha"></aside>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const renderizador = new THREE.WebGLRenderer({ antialias: true });
+    renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderizador.setSize(window.innerWidth, window.innerHeight);
+    renderizador.toneMapping = THREE.ACESFilmicToneMapping;
+    renderizador.shadowMap.enabled = true;
+    renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderizador.domElement);
+
+    const cena = new THREE.Scene();
+    cena.background = new THREE.Color(0x1b1d20);
+    cena.fog = new THREE.Fog(0x1b1d20, 10, 22);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 60);
+    camera.position.set(0, 1.9, 6.6);
+    const controles = new OrbitControls(camera, renderizador.domElement);
+    controles.enableDamping = true;
+    controles.minDistance = 0.8;
+    controles.maxDistance = 11;
+    controles.maxPolarAngle = Math.PI * 0.49;
+    controles.target.set(0, 1.5, -1.2);
+
+    const luzAmbiente = new THREE.HemisphereLight(0xfff4e0, 0x1a1510, 0.55);
+    cena.add(luzAmbiente);
+    const luzSombra = new THREE.DirectionalLight(0xffffff, 0.4);
+    luzSombra.position.set(2, 8, 6);
+    luzSombra.castShadow = true;
+    luzSombra.shadow.mapSize.set(2048, 2048);
+    Object.assign(luzSombra.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+    cena.add(luzSombra);
+
+    const matPiso = new THREE.MeshStandardMaterial({ color: 0x5f5e5a, roughness: 0.95 });
+    const matParede = new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.85 });
+    const matEstante = new THREE.MeshStandardMaterial({ color: 0x444441, metalness: 0.7, roughness: 0.45 });
+    const matColuna = new THREE.MeshStandardMaterial({ color: 0xef9f27, metalness: 0.4, roughness: 0.45 });
+
+    const piso = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), matPiso);
+    piso.rotation.x = -Math.PI / 2;
+    piso.position.z = -0.5;
+    piso.receiveShadow = true;
+    cena.add(piso);
+
+    const paredeFundo = new THREE.Mesh(new THREE.PlaneGeometry(14, 6), matParede);
+    paredeFundo.position.set(0, 3, -4.8);
+    paredeFundo.receiveShadow = true;
+    cena.add(paredeFundo);
+
+    const PROF_PRATELEIRA = -3.6;
+    const xColunas = [-3.3, -1.1, 1.1, 3.3];
+    for (const x of xColunas) {
+      const coluna = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.9, 0.08), matColuna);
+      coluna.position.set(x, 1.45, PROF_PRATELEIRA - 0.4);
+      cena.add(coluna);
+    }
+    const nivelY = 1.3;
+    const prateleira = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.05, 0.9), matEstante);
+    prateleira.position.set(0, nivelY, PROF_PRATELEIRA);
+    prateleira.castShadow = prateleira.receiveShadow = true;
+    cena.add(prateleira);
+    const borda = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.1, 0.05), matColuna);
+    borda.position.set(0, nivelY - 0.03, PROF_PRATELEIRA + 0.45);
+    cena.add(borda);
+
+    const matVidro = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0, depthWrite: false });
+    const matAresta = new THREE.LineBasicMaterial({ color: 0xd8d2c0, transparent: true, opacity: 0.3 });
+
+    // =========================================================
+    // Peças: posição no nível da prateleira, tamanho máx. e dados
+    // =========================================================
+    const PECAS = [
+      {
+        arquivo: 'models/11.glb', x: -3.3,
+        nome: 'Statue Mystique', selo: 'Gerado via Tripo (imagem→3D)',
+        sub: 'Avengers: Doomsday · Art Scale 1/10 · Iron Studios',
+        dados: [['Fabricante', 'Iron Studios'], ['Franquia', 'Avengers: Doomsday'], ['Linha', 'Art Scale'], ['Escala', '1/10'], ['Material', 'Polystone'], ['Custo da geração', '30 créditos ($0,30)']],
+      },
+      {
+        arquivo: 'models/12.glb', x: -1.1,
+        nome: 'Statue Thor (Tripo)', selo: 'Gerado via Tripo (imagem→3D) - pago',
+        sub: 'Avengers: Doomsday · Legacy Replica 1/4 · Iron Studios',
+        dados: [['Fabricante', 'Iron Studios'], ['Franquia', 'Avengers: Doomsday'], ['Linha', 'Legacy Replica'], ['Escala', '1/4'], ['Altura (real)', '23.1 in'], ['Custo da geração', '30 créditos ($0,30)'], ['Textura', 'Sim, PBR']],
+      },
+      {
+        arquivo: 'models/13.glb', x: 1.1,
+        nome: 'Statue Blade', selo: 'Gerado via Tripo (imagem→3D)',
+        sub: 'Marvel Comics · Art Scale 1/10 · Iron Studios',
+        dados: [['Fabricante', 'Iron Studios'], ['Franquia', 'Marvel Comics'], ['Linha', 'Art Scale'], ['Escala', '1/10'], ['Altura (real)', '21.0 cm'], ['Custo da geração', '30 créditos ($0,30)']],
+      },
+    ];
+    const ALT_MAX = 0.82, LARG_MAX = 0.85;
+
+    const alvosClique = [];
+    const lugares = [];
+
+    function construirVitrine(x) {
+      const v = new THREE.Group();
+      v.position.set(x, nivelY + 0.03, PROF_PRATELEIRA);
+      const vidroGeo = new THREE.BoxGeometry(1.6, ALT_MAX + 0.3, 1.6);
+      const vidro = new THREE.Mesh(vidroGeo, matVidro);
+      vidro.position.y = (ALT_MAX + 0.3) / 2;
+      const arestas = new THREE.LineSegments(new THREE.EdgesGeometry(vidroGeo), matAresta);
+      arestas.position.y = (ALT_MAX + 0.3) / 2;
+      v.add(vidro, arestas);
+      cena.add(v);
+
+      const alvo = new THREE.Mesh(new THREE.BoxGeometry(LARG_MAX * 1.2, ALT_MAX, LARG_MAX * 1.2), new THREE.MeshBasicMaterial({ visible: false }));
+      alvo.position.y = ALT_MAX / 2;
+      v.add(alvo);
+      alvosClique.push(alvo);
+
+      const spot = new THREE.SpotLight(0xfff4e0, 18, 4, 0.5, 0.6, 1.6);
+      spot.position.set(0, ALT_MAX + 1.6, 0.9);
+      spot.target.position.set(0, ALT_MAX * 0.4, 0);
+      v.add(spot, spot.target);
+
+      return { grupo: v, alvo };
+    }
+
+    function encaixar(objeto, grupo) {
+      const raiz = new THREE.Group();
+      raiz.add(objeto);
+      raiz.updateMatrixWorld(true);
+      const caixa = new THREE.Box3().setFromObject(raiz);
+      if (!caixa.isEmpty()) {
+        const t = caixa.getSize(new THREE.Vector3());
+        const escala = Math.min(ALT_MAX / t.y, LARG_MAX / t.x, LARG_MAX / t.z);
+        raiz.scale.setScalar(escala);
+        raiz.updateMatrixWorld(true);
+        caixa.setFromObject(raiz);
+        const c = caixa.getCenter(new THREE.Vector3());
+        raiz.position.set(-c.x, -caixa.min.y, -c.z);
+      }
+      grupo.add(raiz);
+      raiz.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      return raiz;
+    }
+
+    const carregador = new GLTFLoader();
+    let pendentes = PECAS.length;
+
+    PECAS.forEach((peca, i) => {
+      const { grupo } = construirVitrine(peca.x);
+      lugares.push({ peca, grupo, raiz: null });
+      carregador.load(
+        peca.arquivo,
+        (gltf) => {
+          lugares[i].raiz = encaixar(gltf.scene, grupo);
+          pendentes--;
+          if (pendentes === 0) document.getElementById('carregando').style.display = 'none';
+        },
+        undefined,
+        (erro) => {
+          console.error('Erro ao carregar', peca.arquivo, erro);
+          pendentes--;
+          if (pendentes === 0) document.getElementById('carregando').style.display = 'none';
+        }
+      );
+    });
+
+    // =========================================================
+    // Câmera: voo suave + clique para focar
+    // =========================================================
+    let voo = null;
+    function voar(pos, alvo) {
+      voo = { de: camera.position.clone(), deAlvo: controles.target.clone(), pos, alvo, t: 0 };
+    }
+    const VISTA_SALA = { pos: new THREE.Vector3(0, 1.9, 6.6), alvo: new THREE.Vector3(0, 1.5, -1.2) };
+
+    const ficha = document.getElementById('ficha');
+    const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    let emFoco = null;
+
+    function focar(i) {
+      emFoco = i;
+      const l = lugares[i];
+      const alvoMundo = l.grupo.localToWorld(new THREE.Vector3(0, ALT_MAX / 2, 0));
+      const posMundo = l.grupo.localToWorld(new THREE.Vector3(0.1, ALT_MAX / 2 + 0.2, 1.6));
+      voar(posMundo, alvoMundo);
+      ficha.innerHTML = `
+        <span class="selo">${escapar(l.peca.selo)}</span>
+        <h2>${escapar(l.peca.nome)}</h2>
+        <div class="sub">${escapar(l.peca.sub)}</div>
+        <dl>${l.peca.dados.map(([k, v]) => `<div><dt>${escapar(k)}</dt><dd>${escapar(v)}</dd></div>`).join('')}</dl>
+        <button id="btn-voltar">Voltar para a sala</button>`;
+      ficha.classList.add('aberta');
+      document.getElementById('btn-voltar').addEventListener('click', voltar);
+    }
+    function voltar() {
+      emFoco = null;
+      ficha.classList.remove('aberta');
+      voar(VISTA_SALA.pos, VISTA_SALA.alvo);
+    }
+
+    const raio = new THREE.Raycaster();
+    const ponteiro = new THREE.Vector2();
+    let inicio = null;
+    renderizador.domElement.addEventListener('pointerdown', (e) => (inicio = { x: e.clientX, y: e.clientY }));
+    renderizador.domElement.addEventListener('pointerup', (e) => {
+      if (!inicio || Math.hypot(e.clientX - inicio.x, e.clientY - inicio.y) > 6) return;
+      ponteiro.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      raio.setFromCamera(ponteiro, camera);
+      const hit = raio.intersectObjects(alvosClique, false)[0];
+      if (!hit) return;
+      const i = alvosClique.indexOf(hit.object);
+      if (i !== emFoco) focar(i);
+    });
+    renderizador.domElement.addEventListener('pointermove', (e) => {
+      ponteiro.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      raio.setFromCamera(ponteiro, camera);
+      renderizador.domElement.style.cursor = raio.intersectObjects(alvosClique, false)[0] ? 'pointer' : 'grab';
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderizador.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const relogio = new THREE.Clock();
+    const suave = (t) => t * t * (3 - 2 * t);
+    (function animar() {
+      requestAnimationFrame(animar);
+      const dt = Math.min(relogio.getDelta(), 0.05);
+      if (voo) {
+        voo.t = Math.min(1, voo.t + dt / 1.1);
+        const k = suave(voo.t);
+        camera.position.lerpVectors(voo.de, voo.pos, k);
+        controles.target.lerpVectors(voo.deAlvo, voo.alvo, k);
+        if (voo.t === 1) voo = null;
+      }
+      if (emFoco !== null && lugares[emFoco].raiz) lugares[emFoco].raiz.rotation.y += dt * 0.5;
+      controles.update();
+      renderizador.render(cena, camera);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Adicionar peça — Vitrine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .fluxo { max-width: 560px; margin: 0 auto; }
+  .passos { display:flex; gap:8px; margin-bottom:28px; }
+  .passos li { list-style:none; flex:1; height:4px; border-radius:999px; background:var(--border); }
+  .passos li.feito, .passos li.atual { background: var(--accent); }
+  .etapa { display:none; }
+  .etapa.ativa { display:block; }
+  .camera-area { aspect-ratio: 3/4; max-height: 60vh; background:var(--surface); border:1px dashed var(--border-soft); border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; color:var(--text-muted); text-align:center; padding:24px; }
+  .camera-area .icone { font-size:40px; }
+  .dica-camera { text-align:center; color:var(--text-muted); font-size:14px; margin:16px 0 24px; }
+  .encontrado { display:flex; gap:16px; align-items:center; padding:18px; margin-bottom:22px; }
+  .encontrado .thumb { width:84px; height:84px; border-radius:12px; background:var(--surface-2); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-muted); text-align:center; }
+  .encontrado h3 { margin:0; font-size:19px; }
+  .encontrado p { margin:4px 0 0; color:var(--text-muted); font-size:14px; }
+  .alternativas { margin-bottom: 24px; }
+  .alternativas a { display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-top:1px solid var(--border); color:var(--text); font-size:15px; }
+  .alternativas a:first-of-type { border-top: none; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 24px; }
+  .chips button { font:inherit; font-size:14px; padding:10px 16px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; }
+  .chips button.ativo { border-color: var(--accent); background: var(--accent); color:#fff; font-weight:600; }
+  fieldset { border:0; padding:0; margin:0 0 24px; }
+  legend { font-size:16px; font-weight:600; margin-bottom:12px; padding:0; }
+  .venda label { display:flex; align-items:center; gap:10px; padding:12px 0; font-size:15px; cursor:pointer; }
+  .paredes-opcoes { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+  .botoes-finais { display:flex; flex-direction:column; gap:10px; }
+  .botoes-finais.linha { flex-direction:row; flex-wrap:wrap; }
+  .botoes-finais.linha .btn { flex:1 1 180px; }
+</style>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <a href="index.html" class="brand"><span class="dot"></span>Vitrine</a>
+    <button class="mobile-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="index.html">Explorar</a>
+      <a href="sala.html">Minha sala</a>
+      <a href="desejos.html">Desejos e séries</a>
+      <a href="buscar.html">Buscar peça</a>
+    </nav>
+    <div class="header-actions">
+      <a href="adicionar.html" class="btn"><span class="btn-label">Adicionar peça</span></a>
+    </div>
+  </header>
+
+  <main class="page fluxo">
+    <h1 style="margin:0 0 20px; font-size:28px; font-weight:700;">Adicionar peça</h1>
+    <ul class="passos">
+      <li id="bolinha1" class="atual"></li>
+      <li id="bolinha2"></li>
+      <li id="bolinha3"></li>
+    </ul>
+
+    <!-- Etapa 1: câmera -->
+    <section id="etapa1" class="etapa ativa">
+      <div class="camera-area">
+        <div class="icone">📷</div>
+        <p>Enquadre a peça inteira</p>
+        <p style="font-size:13px;">Fundo liso e boa luz ajudam a reconhecer a peça.</p>
+      </div>
+      <p class="dica-camera">Fundo liso e boa luz ajudam a reconhecer a peça.</p>
+      <div class="botoes-finais">
+        <button class="btn" type="button" id="btnFoto">Tirar foto</button>
+        <button class="btn outline" type="button" id="btnGaleria">Escolher da galeria</button>
+      </div>
+    </section>
+
+    <!-- Etapa 2: confirmar no catálogo -->
+    <section id="etapa2" class="etapa">
+      <h2 style="margin:0 0 16px; font-size:20px;">É esta peça?</h2>
+      <div class="encontrado card">
+        <div class="thumb">Statue Thor</div>
+        <div>
+          <span class="pill" style="margin-bottom:6px; display:inline-block;">Encontrado no catálogo</span>
+          <h3>Statue Thor</h3>
+          <p>Legacy Replica · escala 1/4 · Iron Studios</p>
+        </div>
+      </div>
+
+      <div class="alternativas card" style="padding: 0 16px;">
+        <p style="margin:0; padding:14px 0 6px; color:var(--text-muted); font-size:13px;">Não é? Talvez seja uma destas</p>
+        <a href="#">Statue Thor · edição com capa<span>›</span></a>
+        <a href="#">Statue Odin clássico<span>›</span></a>
+        <a href="#" style="color:var(--teal);">Nenhuma destas: pedir inclusão<span>›</span></a>
+      </div>
+
+      <h2 style="margin:24px 0 12px; font-size:18px;">Como está a sua unidade?</h2>
+      <div class="chips" role="group" aria-label="Estado da unidade">
+        <button type="button">Na caixa</button>
+        <button type="button" class="ativo">Sem caixa</button>
+        <button type="button" class="ativo">Sem marcas</button>
+        <button type="button">Aceito troca</button>
+      </div>
+
+      <div class="botoes-finais">
+        <button class="btn" type="button" id="btnIrEtapa3">Colocar na minha sala</button>
+        <button class="btn outline" type="button" id="btnVoltarEtapa1">Tirar outra foto</button>
+      </div>
+    </section>
+
+    <!-- Etapa 3: adicionar à coleção -->
+    <section id="etapa3" class="etapa">
+      <h2 style="margin:0 0 16px; font-size:20px;">Adicionar à coleção</h2>
+      <div class="encontrado card">
+        <div class="thumb">Statue Thor</div>
+        <div>
+          <h3>Statue Thor</h3>
+          <p>Legacy Replica · Iron Studios · 1/4</p>
+        </div>
+      </div>
+
+      <div class="chips" role="group" aria-label="Tenho ou desejo">
+        <button type="button" class="ativo">Tenho</button>
+        <button type="button">Desejo</button>
+      </div>
+
+      <fieldset>
+        <legend>Como está a sua unidade?</legend>
+        <div class="chips">
+          <button type="button">Na caixa</button>
+          <button type="button" class="ativo">Lacrada</button>
+          <button type="button" class="ativo">Sem marcas</button>
+          <button type="button">Com marcas</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Você venderia?</legend>
+        <div class="venda">
+          <label><input type="radio" name="venda" /> Não vendo</label>
+          <label><input type="radio" name="venda" checked /> Vendo com uma boa proposta</label>
+          <label><input type="radio" name="venda" /> Quero vender</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Em qual parede?</legend>
+        <div class="paredes-opcoes">
+          <button type="button" class="chips-btn btn small outline">Parede da Marvel</button>
+          <button type="button" class="chips-btn btn small outline">Parede da DC</button>
+          <button type="button" class="chips-btn btn small outline">+ Nova parede</button>
+        </div>
+      </fieldset>
+
+      <div class="botoes-finais">
+        <a href="sala.html" class="btn" style="text-align:center;">Colocar na parede</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Vitrine · coleções em 3D</span>
+    <span>Nextart</span>
+  </footer>
+
+  <script>
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('header').classList.toggle('nav-aberto');
+    });
+
+    const etapas = [1, 2, 3].map((n) => document.getElementById('etapa' + n));
+    const bolinhas = [1, 2, 3].map((n) => document.getElementById('bolinha' + n));
+    function irPara(n) {
+      etapas.forEach((el, i) => el.classList.toggle('ativa', i === n - 1));
+      bolinhas.forEach((el, i) => {
+        el.classList.toggle('feito', i < n - 1);
+        el.classList.toggle('atual', i === n - 1);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.getElementById('btnFoto').addEventListener('click', () => irPara(2));
+    document.getElementById('btnGaleria').addEventListener('click', () => irPara(2));
+    document.getElementById('btnIrEtapa3').addEventListener('click', () => irPara(3));
+    document.getElementById('btnVoltarEtapa1').addEventListener('click', () => irPara(1));
+
+    document.querySelectorAll('.chips button, .paredes-opcoes button').forEach((b) => {
+      b.addEventListener('click', () => b.classList.toggle('ativo'));
+    });
+  </script>
+</body>
+</html>

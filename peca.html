@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ficha da peça — Vitrine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .caminho { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+  .caminho a { color: var(--text-muted); }
+  .layout { display: flex; flex-wrap: wrap; gap: 40px; }
+  .col-visual { flex: 1 1 480px; min-width: 0; }
+  .col-info { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .modelo3d { aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; }
+  .modelo3d model-viewer, .modelo3d img { width: 100%; height: 100%; border-radius: 20px; }
+  .fotos { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-top: 20px; }
+  .fotos button { aspect-ratio: 1/1; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 0; cursor: pointer; overflow: hidden; }
+  .fotos button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fotos button:hover { border-color: var(--teal); }
+  #lightbox { position: fixed; inset: 0; background: rgba(5,6,10,0.92); display: none; align-items: center; justify-content: center; z-index: 100; padding: 32px; }
+  #lightbox.aberto { display: flex; }
+  #lightbox img { max-width: min(900px, 100%); max-height: 86vh; border-radius: 12px; }
+  #lightbox .fechar { position: absolute; top: 20px; right: 28px; background: transparent; border: 0; color: #fff; font-size: 28px; cursor: pointer; }
+  h1#nome { margin: 12px 0 0; font-size: 42px; line-height: 1.05; font-weight: 700; }
+  #sub { margin: 8px 0 0; color: var(--text-muted); font-size: 16px; }
+  dl.detalhes { margin: 0; font-size: 15px; }
+  dl.detalhes div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--border); }
+  dl.detalhes dt { color: var(--text-muted); }
+  .unidade { padding: 18px 20px; }
+  .unidade .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .unidade .tags span { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta-row .btn { flex: 1 1 200px; }
+</style>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <a href="index.html" class="brand"><span class="dot"></span>Vitrine</a>
+    <button class="mobile-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="index.html">Explorar</a>
+      <a href="sala.html" class="ativo">Minha sala</a>
+      <a href="desejos.html">Desejos e séries</a>
+      <a href="buscar.html">Buscar peça</a>
+    </nav>
+    <div class="header-actions">
+      <a href="adicionar.html" class="btn"><span class="btn-label">Adicionar peça</span></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <nav class="caminho" aria-label="Caminho"><a href="sala.html">Sala do Leo</a> / <span id="caminhoPeca" style="color:var(--text);">peça</span></nav>
+
+    <div class="layout">
+      <div class="col-visual">
+        <div class="modelo3d card" id="visor3d"></div>
+        <p style="margin:12px 4px 0; color:var(--text-muted); font-size:13px;">Modelo 3D do catálogo · arraste para girar</p>
+        <p style="margin:20px 0 10px; font-weight:600; font-size:16px;">Fotos do catálogo</p>
+        <div class="fotos" id="fotos"></div>
+      </div>
+
+      <div class="col-info">
+        <div>
+          <span class="pill" id="selo">No catálogo</span>
+          <h1 id="nome">Carregando…</h1>
+          <p id="sub"></p>
+        </div>
+
+        <section>
+          <h2 style="margin:0 0 6px; font-size:16px; font-weight:600;">Sobre a peça</h2>
+          <dl class="detalhes" id="detalhes"></dl>
+        </section>
+
+        <section class="unidade card">
+          <h2 style="margin:0 0 10px; font-size:16px; font-weight:600;">Esta unidade, do Leo</h2>
+          <div class="tags">
+            <span>Sem caixa</span>
+            <span>Sem marcas</span>
+            <span>Aceita troca</span>
+          </div>
+        </section>
+
+        <div class="cta-row">
+          <button class="btn" type="button">Quero uma dessa</button>
+          <button class="btn outline" type="button">Propor troca</button>
+        </div>
+
+        <p style="margin:0; color:var(--text-muted); font-size:14px;">3 colecionadores têm esta peça · <a href="buscar.html">ver salas</a></p>
+      </div>
+    </div>
+  </main>
+
+  <div id="lightbox">
+    <button class="fechar" type="button" aria-label="Fechar">×</button>
+    <img id="lightboxImg" alt="" />
+  </div>
+
+  <footer class="site-footer">
+    <span>Vitrine · coleções em 3D</span>
+    <span>Nextart</span>
+  </footer>
+
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('header').classList.toggle('nav-aberto');
+    });
+
+    const PECAS = {
+      mystique: {
+        arquivo: 'models/11.glb', nome: 'Statue Mystique', selo: 'Gerado via Tripo (imagem→3D)',
+        sub: 'Avengers: Doomsday · Art Scale 1/10 · Iron Studios',
+        foto: 'https://cdn.shopify.com/s/files/1/0667/0948/7801/files/White_E-Commerce_c4aefcf3-f5da-4c72-aef7-0962b3c4fd48.jpg?v=1796135394',
+        dados: [['Fabricante', 'Iron Studios'], ['Franquia', 'Avengers: Doomsday'], ['Linha', 'Art Scale'], ['Escala', '1/10'], ['Material', 'Polystone'], ['Custo da geração', '30 créditos ($0,30)']],
+      },
+      thor: {
+        arquivo: 'models/12.glb', nome: 'Statue Thor (Tripo)', selo: 'Gerado via Tripo (imagem→3D) - pago',
+        sub: 'Avengers: Doomsday · Legacy Replica 1/4 · Iron Studios',
+        foto: 'https://cdn.shopify.com/s/files/1/0667/0948/7801/files/12292153.jpg?v=1795774234',
+        dados: [['Fabricante', 'Iron Studios'], ['Franquia', 'Avengers: Doomsday'], ['Linha', 'Legacy Replica'], ['Escala', '1/4'], ['Altura (real)', '23.1 in'], ['Custo da geração', '30 créditos ($0,30)'], ['Textura', 'Sim, PBR']],
+      },
+      blade: {
+        arquivo: 'models/13.glb', nome: 'Statue Blade', selo: 'Gerado via Tripo (imagem→3D)',
+        sub: 'Marvel Comics · Art Scale 1/10 · Iron Studios',
+        foto: 'https://cdn.shopify.com/s/files/1/0667/0948/7801/files/White_E-Commerce_720a8324-29dc-47ad-87f4-2a57129e0b86.jpg?v=1761662010',
+        dados: [['Fabricante', 'Iron Studios'], ['Franquia', 'Marvel Comics'], ['Linha', 'Art Scale'], ['Escala', '1/10'], ['Altura (real)', '21.0 cm'], ['Custo da geração', '30 créditos ($0,30)']],
+      },
+    };
+
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id') || 'mystique';
+    const peca = PECAS[id] || PECAS.mystique;
+
+    const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    document.getElementById('caminhoPeca').textContent = peca.nome;
+    document.getElementById('selo').textContent = peca.selo;
+    document.getElementById('nome').textContent = peca.nome;
+    document.getElementById('sub').textContent = peca.sub;
+    document.getElementById('detalhes').innerHTML = peca.dados.map(([k, v]) => `<div><dt>${escapar(k)}</dt><dd>${escapar(v)}</dd></div>`).join('');
+    document.title = `${peca.nome} — Vitrine`;
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    function abrirFoto(src) {
+      lightboxImg.src = src;
+      lightbox.classList.add('aberto');
+    }
+    lightbox.addEventListener('click', (e) => { if (e.target !== lightboxImg) lightbox.classList.remove('aberto'); });
+
+    fetch('fotos-catalogo.json')
+      .then((r) => r.json())
+      .then((todas) => {
+        const fotos = todas[id] || [peca.foto];
+        document.getElementById('fotos').innerHTML = fotos.map((src, i) => `
+          <button type="button" data-src="${escapar(src)}"><img src="${escapar(src)}" loading="lazy" alt="Foto ${i + 1} do catálogo de ${escapar(peca.nome)}" /></button>
+        `).join('');
+        document.querySelectorAll('#fotos button').forEach((b) => {
+          b.addEventListener('click', () => abrirFoto(b.dataset.src));
+        });
+      })
+      .catch(() => {
+        document.getElementById('fotos').innerHTML = `<button type="button"><img src="${escapar(peca.foto)}" alt="Foto de ${escapar(peca.nome)}" /></button>`;
+      });
+
+    const visor = document.getElementById('visor3d');
+    const renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderizador.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    visor.appendChild(renderizador.domElement);
+
+    const cena = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 50);
+    camera.position.set(0, 0.55, 3.4);
+
+    function tamanho() { return { w: visor.clientWidth || 1, h: visor.clientHeight || 1 }; }
+    function ajustar() {
+      const { w, h } = tamanho();
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderizador.setSize(w, h);
+    }
+    ajustar();
+    new ResizeObserver(ajustar).observe(visor);
+
+    const controles = new OrbitControls(camera, renderizador.domElement);
+    controles.enableDamping = true;
+    controles.target.set(0, 0.45, 0);
+    controles.minDistance = 0.6;
+    controles.maxDistance = 8;
+
+    cena.add(new THREE.HemisphereLight(0xfff4e0, 0x1a1510, 0.9));
+    const luz = new THREE.DirectionalLight(0xffffff, 1.1);
+    luz.position.set(2, 4, 3);
+    cena.add(luz);
+
+    const carregador = new GLTFLoader();
+    carregador.setMeshoptDecoder(MeshoptDecoder);
+    carregador.load(peca.arquivo, (gltf) => {
+      const raiz = new THREE.Group();
+      raiz.add(gltf.scene);
+      raiz.updateMatrixWorld(true);
+      const caixa = new THREE.Box3().setFromObject(raiz);
+      const tam = caixa.getSize(new THREE.Vector3());
+      const escala = 1.4 / Math.max(tam.x, tam.y, tam.z);
+      raiz.scale.setScalar(escala);
+      raiz.updateMatrixWorld(true);
+      caixa.setFromObject(raiz);
+      const c = caixa.getCenter(new THREE.Vector3());
+      raiz.position.set(-c.x, -caixa.min.y, -c.z);
+      raiz.rotation.y = -Math.PI / 2; // peças geradas via Tripo vêm de lado
+      cena.add(raiz);
+    });
+
+    (function animar() {
+      requestAnimationFrame(animar);
+      controles.update();
+      renderizador.render(cena, camera);
+    })();
+  </script>
+</body>
+</html>

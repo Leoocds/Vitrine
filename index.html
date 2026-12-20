@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vitrine — sua coleção em 3D</title>
+  <meta name="claude:search" content="Vitrine para colecionadores de figuras: sala de troféus com vitrines, páginas de cada peça com modelo 3D, busca, lista de desejos e cadastro de peças. Parece uma galeria ou showroom virtual de action figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding: 56px 0 40px; }
+  .hero .copy { flex: 1 1 420px; min-width: 0; }
+  .hero .copy .kicker { margin: 0 0 16px; color: var(--teal); font-size: 14px; font-weight: 600; letter-spacing: .08em; }
+  .hero .copy h1 { margin: 0; font-size: 52px; line-height: 1.06; font-weight: 700; letter-spacing: -1px; }
+  .hero .copy p { margin: 22px 0 0; color: var(--text-muted); font-size: 18px; line-height: 1.55; max-width: 520px; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hero .preview { flex: 1 1 440px; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px; }
+  .hero .preview img { width: 100%; height: auto; display: block; border-radius: 12px; }
+  .hero .preview p { margin: 12px 4px 0; color: var(--text-muted); font-size: 13px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .filters button { font: inherit; font-size: 14px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer; }
+  .filters button.ativo { border-color: var(--accent); background: var(--accent); color: #fff; font-weight: 600; }
+  .room-card { display: block; overflow: hidden; color: var(--text); }
+  .room-card .thumb { aspect-ratio: 16/9; background: linear-gradient(135deg, #2a2c30, #1b1d20); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--text-muted); }
+  .room-card .info { padding: 18px 20px; }
+  .room-card .info p:first-child { margin: 0; font-weight: 600; font-size: 17px; }
+  .room-card .info p:last-child { margin: 6px 0 0; color: var(--text-muted); font-size: 14px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .steps .card { padding: 24px; }
+  .steps .num { margin: 0; color: var(--teal); font-size: 28px; font-weight: 700; }
+  .steps h3 { margin: 12px 0 0; font-size: 18px; }
+  .steps p { margin: 8px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.5; }
+  section + section { margin-top: 16px; }
+</style>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <a href="index.html" class="brand"><span class="dot"></span>Vitrine</a>
+    <button class="mobile-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="index.html" class="ativo">Explorar</a>
+      <a href="sala.html">Minha sala</a>
+      <a href="desejos.html">Desejos e séries</a>
+      <a href="buscar.html">Buscar peça</a>
+    </nav>
+    <div class="header-actions">
+      <a href="adicionar.html" class="btn"><span class="btn-label">Adicionar peça</span><span class="btn-icon">+</span></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="copy">
+        <p class="kicker">PARA QUEM COLECIONA</p>
+        <h1>Sua coleção merece uma sala de troféus</h1>
+        <p>Fotografe as peças que você tem, monte uma sala em 3D e mostre para quem entende. O modelo 3D vem do nosso catálogo — sem escanear nada.</p>
+        <div class="ctas">
+          <a href="sala.html" class="btn">Montar minha sala</a>
+          <a href="#destaques" class="btn outline">Explorar coleções</a>
+        </div>
+      </div>
+      <div class="preview">
+        <a href="sala.html"><img src="https://images.unsplash.com/photo-1601276861758-2d9c5ca69a37?q=80&w=900&auto=format&fit=crop" alt="Prévia de uma sala de troféus com vitrines iluminadas" /></a>
+        <p>Prévia da sala · tema Garagem</p>
+      </div>
+    </section>
+
+    <section id="destaques">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:16px; margin-bottom:24px;">
+        <h2 style="margin:0; font-size:30px; font-weight:600;">Salas em destaque</h2>
+      </div>
+      <div class="filters">
+        <button class="ativo">Todos</button>
+        <button>Figuras</button>
+        <button>Miniaturas de carro</button>
+        <button>Cards</button>
+        <button>Moedas</button>
+      </div>
+      <div class="grid-cards">
+        <a class="room-card card" href="sala.html">
+          <div class="thumb">Garagem do Rafa</div>
+          <div class="info"><p>Garagem do Rafa</p><p>Miniaturas de carro · 42 peças · tema Garagem</p></div>
+        </a>
+        <a class="room-card card" href="sala.html">
+          <div class="thumb">Estante da Bia</div>
+          <div class="info"><p>Estante da Bia</p><p>Figuras de anime · 18 peças · tema Biblioteca</p></div>
+        </a>
+        <a class="room-card card" href="sala.html">
+          <div class="thumb">Sala do Leo</div>
+          <div class="info"><p>Sala do Leo</p><p>Estátuas Iron Studios · 3 peças · tema Museu</p></div>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="margin:0 0 24px; font-size:30px; font-weight:600;">Como funciona</h2>
+      <div class="steps">
+        <div class="card"><p class="num">1</p><h3>Fotografe a peça</h3><p>Uma foto pelo celular basta para reconhecermos o que é.</p></div>
+        <div class="card"><p class="num">2</p><h3>Confirme no catálogo</h3><p>A ficha vem preenchida. Você só diz o estado da sua unidade.</p></div>
+        <div class="card"><p class="num">3</p><h3>Ela entra na sua sala</h3><p>Em 3D, pronta para girar e compartilhar.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Vitrine · coleções em 3D</span>
+    <span>Nextart</span>
+  </footer>
+
+  <script>
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('header').classList.toggle('nav-aberto');
+    });
+  </script>
+</body>
+</html>

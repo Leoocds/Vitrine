@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Desejos e séries — Vitrine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .serie-card { padding: 22px; margin-bottom: 20px; }
+  .serie-topo { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; }
+  .serie-topo h3 { margin:0; font-size:19px; }
+  .serie-topo .contagem { color: var(--teal); font-size: 14px; font-weight: 600; }
+  .serie-pecas { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:14px; }
+  .mini { display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; }
+  .mini .thumb { width:100%; aspect-ratio:1/1; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:12px; color:var(--text-muted); }
+  .mini .thumb.tem { border-color: var(--teal); }
+  .mini span.status { font-size:12px; font-weight:600; }
+  .mini span.status.tem { color: var(--teal); }
+  .mini span.status.desejar { color: var(--text-muted); }
+  table { width:100%; border-collapse: collapse; font-size: 14px; }
+  table th, table td { text-align:left; padding: 12px 10px; border-top: 1px solid var(--border); }
+  table th { color: var(--text-muted); font-weight: 500; }
+</style>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <a href="index.html" class="brand"><span class="dot"></span>Vitrine</a>
+    <button class="mobile-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="index.html">Explorar</a>
+      <a href="sala.html">Minha sala</a>
+      <a href="desejos.html" class="ativo">Desejos e séries</a>
+      <a href="buscar.html">Buscar peça</a>
+    </nav>
+    <div class="header-actions">
+      <a href="adicionar.html" class="btn"><span class="btn-label">Adicionar peça</span></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1 style="margin:0 0 6px; font-size:32px; font-weight:700;">Séries</h1>
+    <p style="margin:0 0 28px; color:var(--text-muted); font-size:16px;">Veja o que falta para completar cada linha que você coleciona.</p>
+
+    <div class="serie-card card">
+      <div class="serie-topo">
+        <h3>Série 01 · Guardiões</h3>
+        <span class="contagem">3 de 6 peças</span>
+      </div>
+      <div class="serie-pecas">
+        <div class="mini"><div class="thumb tem">Vigia de Ferro</div><span class="status tem">Você tem</span></div>
+        <div class="mini"><div class="thumb tem">Vigia de Brasa</div><span class="status tem">Você tem</span></div>
+        <div class="mini"><div class="thumb tem">Vigia de Gelo</div><span class="status tem">Você tem</span></div>
+        <div class="mini"><div class="thumb">Vigia de Sombra</div><span class="status desejar">Desejar</span></div>
+        <div class="mini"><div class="thumb">Vigia de Areia</div><span class="status desejar">Desejar</span></div>
+        <div class="mini"><div class="thumb">Vigia Dourado</div><span class="status desejar">Na lista</span></div>
+      </div>
+    </div>
+
+    <h2 style="margin:36px 0 6px; font-size:24px; font-weight:600;">Lista de desejos</h2>
+    <p style="margin:0 0 20px; color:var(--text-muted); font-size:15px;">Avisamos quando uma dessas aparecer em troca ou em leilão.</p>
+    <div class="card" style="padding: 4px 20px;">
+      <table>
+        <thead><tr><th>Peça</th><th>Série</th><th>Avisar em trocas</th><th>Avisar em leilões</th></tr></thead>
+        <tbody>
+          <tr><td>Vigia Dourado</td><td>Série 01 · Guardiões</td><td>Sim</td><td>Sim</td></tr>
+          <tr><td>Kombi 61</td><td>Miniaturas de carro</td><td>Sim</td><td>Não</td></tr>
+          <tr><td>Foguete Aurora</td><td>Modelo de exposição</td><td>Não</td><td>Sim</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>Vitrine · coleções em 3D</span>
+    <span>Nextart</span>
+  </footer>
+
+  <script>
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('header').classList.toggle('nav-aberto');
+    });
+  </script>
+</body>
+</html>

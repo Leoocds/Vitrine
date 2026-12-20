@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Buscar peça — Vitrine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .busca-campo { display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:14px 20px; margin-bottom:24px; }
+  .busca-campo input { flex:1; background:transparent; border:0; outline:0; color:var(--text); font:inherit; font-size:16px; }
+  .busca-campo input::placeholder { color: var(--text-muted); }
+  .fabricantes { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:28px; }
+  .fabricantes span { font-size:13px; padding:7px 14px; border-radius:999px; background:var(--surface-2); border:1px solid var(--border); color:var(--text-muted); }
+  .contagem { margin: 0 0 16px; color: var(--text-muted); font-size: 14px; }
+  .resultados { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px; }
+  .resultado { padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .resultado .thumb { aspect-ratio:1/1; border-radius:12px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:13px; }
+  .resultado h3 { margin:0; font-size:16px; }
+  .resultado .info { margin:0; color:var(--text-muted); font-size:13px; }
+  .resultado .acoes { display:flex; gap:8px; }
+  .resultado .acoes button { flex:1; font:inherit; font-size:13px; padding:9px; border-radius:999px; border:1px solid var(--border-soft); background:transparent; color:var(--text); cursor:pointer; }
+  .resultado .acoes button.na-colecao { border-color: var(--teal); color: var(--teal); background: transparent; }
+</style>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <a href="index.html" class="brand"><span class="dot"></span>Vitrine</a>
+    <button class="mobile-toggle" id="navToggle" aria-label="Abrir menu">☰</button>
+    <nav class="site-nav" aria-label="Principal">
+      <a href="index.html">Explorar</a>
+      <a href="sala.html">Minha sala</a>
+      <a href="desejos.html">Desejos e séries</a>
+      <a href="buscar.html" class="ativo">Buscar peça</a>
+    </nav>
+    <div class="header-actions">
+      <a href="adicionar.html" class="btn"><span class="btn-label">Adicionar peça</span></a>
+    </div>
+  </header>
+
+  <main class="page">
+    <h1 style="margin:0 0 20px; font-size:32px; font-weight:700;">Buscar peça</h1>
+
+    <div class="busca-campo">
+      <span aria-hidden="true">🔎</span>
+      <input type="search" placeholder="Nome da peça, fabricante ou franquia…" />
+    </div>
+    <div class="fabricantes">
+      <span>Iron Studios · disponível</span>
+      <span>Hot Toys · em breve</span>
+      <span>Sideshow · em breve</span>
+    </div>
+
+    <p class="contagem">3 resultados</p>
+    <div class="resultados">
+      <div class="card resultado">
+        <div class="thumb">Statue Mystique</div>
+        <div><h3>Statue Mystique</h3><p class="info">Avengers: Doomsday · Art Scale 1/10</p></div>
+        <div class="acoes"><button class="na-colecao" type="button">Na coleção</button></div>
+      </div>
+      <div class="card resultado">
+        <div class="thumb">Statue Thor</div>
+        <div><h3>Statue Thor</h3><p class="info">Legacy Replica · 1/4</p></div>
+        <div class="acoes"><button class="na-colecao" type="button">Na coleção</button></div>
+      </div>
+      <div class="card resultado">
+        <div class="thumb">Statue Blade</div>
+        <div><h3>Statue Blade</h3><p class="info">Marvel Comics · Art Scale 1/10</p></div>
+        <div class="acoes"><button class="na-colecao" type="button">Na coleção</button></div>
+      </div>
+    </div>
+
+    <p style="margin-top:32px; color:var(--text-muted); font-size:14px;">Não achou? <a href="#">Veja quais fabricantes estão chegando</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <span>Vitrine · coleções em 3D</span>
+    <span>Nextart</span>
+  </footer>
+
+  <script>
+    document.getElementById('navToggle').addEventListener('click', () => {
+      document.getElementById('header').classList.toggle('nav-aberto');
+    });
+  </script>
+</body>
+</html>
