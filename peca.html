@@ -141,15 +141,35 @@
     };
 
     const params = new URLSearchParams(location.search);
-    const id = params.get('id') || 'mystique';
-    const peca = PECAS[id] || PECAS.mystique;
+    const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const MODELO_DO_CATALOGO = { 11: 'mystique', 12: 'thor', 13: 'blade' };
+    const catId = params.get('cat');
+    let id = params.get('id') || (catId && MODELO_DO_CATALOGO[catId]) || (catId ? null : 'mystique');
+    let peca = id ? (PECAS[id] || PECAS.mystique) : null;
+    let fotosCat = null;
 
-    const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    if (catId) {
+      try {
+        const cat = await fetch('catalogo.json').then((r) => r.json());
+        const p = cat.find((x) => String(x.id) === catId);
+        if (p) {
+          const sim = (v) => v === 1 ? 'Sim' : v === 0 ? 'Não' : v;
+          const dados = [['Fabricante', p.f], ['Franquia', p.fr], ['Linha', p.l], ['Escala', p.e], ['Altura', p.alt], ['Material', p.mat], ['Edição limitada', sim(p.lim)], ['Tiragem', p.tir], ['Lançamento', p.ano], ['Preço de lançamento (US)', p.pus != null ? 'US$ ' + p.pus.toFixed(2) : null], ['Disponível na loja', sim(p.disp)]].filter(([, v]) => v != null && v !== '' && v !== 'N/A');
+          const base = peca || {};
+          peca = { ...base, nome: p.n, sub: [p.fr, [p.l, p.e].filter(Boolean).join(' '), p.f].filter(Boolean).join(' · '), foto: p.img, dados, selo: base.arquivo ? base.selo : 'No catálogo', desc: p.desc, url: p.u };
+          fotosCat = p.fotos && p.fotos.length ? p.fotos : (p.img ? [p.img] : []);
+        }
+      } catch (e) { /* segue com o padrão */ }
+      if (!peca) peca = PECAS.mystique;
+    }
+
     document.getElementById('caminhoPeca').textContent = peca.nome;
     document.getElementById('selo').textContent = peca.selo;
     document.getElementById('nome').textContent = peca.nome;
     document.getElementById('sub').textContent = peca.sub;
-    document.getElementById('detalhes').innerHTML = peca.dados.map(([k, v]) => `<div><dt>${escapar(k)}</dt><dd>${escapar(v)}</dd></div>`).join('');
+    document.getElementById('detalhes').innerHTML = peca.dados.map(([k, v]) => `<div><dt>${escapar(k)}</dt><dd>${escapar(v)}</dd></div>`).join('')
+      + (peca.url ? `<div><dt>Página do fabricante</dt><dd><a href="${escapar(peca.url)}" target="_blank" rel="noopener">Abrir</a></dd></div>` : '');
+    if (peca.desc) document.getElementById('detalhes').insertAdjacentHTML('afterend', `<p style="color:var(--text-muted);font-size:14px;margin-top:16px;">${escapar(peca.desc)}…</p>`);
     document.title = `${peca.nome} — Vitrine`;
 
     const lightbox = document.getElementById('lightbox');
@@ -160,20 +180,22 @@
     }
     lightbox.addEventListener('click', (e) => { if (e.target !== lightboxImg) lightbox.classList.remove('aberto'); });
 
-    fetch('fotos-catalogo.json')
-      .then((r) => r.json())
-      .then((todas) => {
-        const fotos = todas[id] || [peca.foto];
-        document.getElementById('fotos').innerHTML = fotos.map((src, i) => `
+    function mostrarFotos(fotos) {
+      document.getElementById('fotos').innerHTML = fotos.map((src, i) => `
           <button type="button" data-src="${escapar(src)}"><img src="${escapar(src)}" loading="lazy" alt="Foto ${i + 1} do catálogo de ${escapar(peca.nome)}" /></button>
         `).join('');
-        document.querySelectorAll('#fotos button').forEach((b) => {
-          b.addEventListener('click', () => abrirFoto(b.dataset.src));
-        });
-      })
-      .catch(() => {
-        document.getElementById('fotos').innerHTML = `<button type="button"><img src="${escapar(peca.foto)}" alt="Foto de ${escapar(peca.nome)}" /></button>`;
-      });
+      document.querySelectorAll('#fotos button').forEach((b) => b.addEventListener('click', () => abrirFoto(b.dataset.src)));
+    }
+    if (fotosCat) mostrarFotos(fotosCat);
+    else fetch('fotos-catalogo.json').then((r) => r.json()).then((todas) => mostrarFotos(todas[id] || [peca.foto])).catch(() => mostrarFotos([peca.foto]));
+
+    if (!peca.arquivo) {
+      const v = document.getElementById('visor3d');
+      v.innerHTML = peca.foto ? `<img src="${escapar(peca.foto)}" alt="${escapar(peca.nome)}" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:inherit;">` : '';
+      v.insertAdjacentHTML('beforeend', '<span class="pill" style="position:absolute;left:14px;bottom:14px;">Modelo 3D ainda não gerado</span>');
+      v.style.position = 'relative';
+      throw new Error('sem modelo 3D');
+    }
 
     const visor = document.getElementById('visor3d');
     const renderizador = new THREE.WebGLRenderer({ antialias: true, alpha: true });
