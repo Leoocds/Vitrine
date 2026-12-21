@@ -24,6 +24,10 @@
   .resultado a.ficha { color:inherit; display:flex; flex-direction:column; gap:12px; }
   .resultado .preco { color: var(--teal); font-size:13px; margin:0; }
   #mais { display:block; margin:24px auto 0; }
+  #mais[hidden] { display:none; }
+  .resultado .thumb { overflow:hidden; position:relative; }
+  .resultado .thumb img { position:absolute; inset:0; }
+  .resultado .selo3d { position:absolute; top:10px; left:10px; z-index:1; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--teal); color:#0b0d12; }
   .resultado .acoes { display:flex; gap:8px; }
   .resultado .acoes button { flex:1; font:inherit; font-size:13px; padding:9px; border-radius:999px; border:1px solid var(--border-soft); background:transparent; color:var(--text); cursor:pointer; }
   .resultado .acoes button.na-colecao { border-color: var(--teal); color: var(--teal); background: transparent; }
@@ -114,7 +118,7 @@
       const preco = p.pus ? 'US$ ' + p.pus.toFixed(2) : '';
       const tem3d = COM3D[p.id] ? ' · 3D' : '';
       return `<div class="card resultado"><a class="ficha" href="peca.html?cat=${p.id}">
-        <div class="thumb">${COM3D[p.id] ? `<model-viewer src="${COM3D[p.id]}" poster="${esc(p.img || '')}" alt="Modelo 3D de ${esc(p.n)}" orientation="0deg 0deg -90deg" auto-rotate camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" loading="lazy" style="width:100%;height:100%;border-radius:12px;background:#fff;--poster-color:#fff;"></model-viewer>` : p.img ? `<img src="${esc(p.img)}" loading="lazy" alt="${esc(p.n)}">` : esc(p.n)}</div>
+        <div class="thumb">${COM3D[p.id] ? `<span class="selo3d">3D</span><model-viewer src="${COM3D[p.id]}" alt="Modelo 3D de ${esc(p.n)}" orientation="0deg 0deg -90deg" auto-rotate camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" loading="lazy" style="width:100%;height:100%;border-radius:12px;background:#fff;--poster-color:#fff;"></model-viewer>` : p.img ? `<img src="${esc(p.img)}" loading="lazy" alt="${esc(p.n)}">` : esc(p.n)}</div>
         <div><h3>${esc(p.n)}</h3><p class="info">${esc(info)}${tem3d}</p>${preco ? `<p class="preco">${esc(preco)}</p>` : ''}</div></a></div>`;
     }
     function render(reset) {
