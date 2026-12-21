@@ -69,13 +69,14 @@
     <span>Nextart</span>
   </footer>
 
+  <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
   <script>
   {
     document.getElementById('navToggle').addEventListener('click', () => {
       document.getElementById('header').classList.toggle('nav-aberto');
     });
     const SIN = {"homem-aranha":"spider-man","homem aranha":"spider-man","mulher-maravilha":"wonder woman","mulher maravilha":"wonder woman","capitao america":"captain america","homem de ferro":"iron man","pantera negra":"black panther","senhor dos aneis":"lord of the rings","cavaleiros do zodiaco":"saint seiya","tartarugas ninja":"teenage mutant ninja turtles","de volta para o futuro":"back to the future","rei leao":"lion king","chapolin":"chapulin"};
-    const COM3D = {11: 1, 12: 1, 13: 1};
+    const COM3D = {11: 'models/11.glb', 12: 'models/12.glb', 13: 'models/13.glb'};
     const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
     const q = document.getElementById('q'), lista = document.getElementById('resultados'), cont = document.getElementById('contagem'), mais = document.getElementById('mais');
@@ -113,7 +114,7 @@
       const preco = p.pus ? 'US$ ' + p.pus.toFixed(2) : '';
       const tem3d = COM3D[p.id] ? ' · 3D' : '';
       return `<div class="card resultado"><a class="ficha" href="peca.html?cat=${p.id}">
-        <div class="thumb">${p.img ? `<img src="${esc(p.img)}" loading="lazy" alt="${esc(p.n)}">` : esc(p.n)}</div>
+        <div class="thumb">${COM3D[p.id] ? `<model-viewer src="${COM3D[p.id]}" poster="${esc(p.img || '')}" alt="Modelo 3D de ${esc(p.n)}" orientation="0deg 0deg -90deg" auto-rotate camera-controls disable-zoom interaction-prompt="none" shadow-intensity="1" loading="lazy" style="width:100%;height:100%;border-radius:12px;background:#fff;--poster-color:#fff;"></model-viewer>` : p.img ? `<img src="${esc(p.img)}" loading="lazy" alt="${esc(p.n)}">` : esc(p.n)}</div>
         <div><h3>${esc(p.n)}</h3><p class="info">${esc(info)}${tem3d}</p>${preco ? `<p class="preco">${esc(preco)}</p>` : ''}</div></a></div>`;
     }
     function render(reset) {
